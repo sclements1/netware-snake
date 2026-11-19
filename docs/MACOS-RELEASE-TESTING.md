@@ -75,3 +75,16 @@ and Unified Desktop geometry are unchanged.
 - PASS: domain, 4.2 and enhanced-coordinate sanitizer stress; both bundle signatures.
 - Physical upgrade/activation and per-size bounds confirmation remain pending.
 - Signing and notarization status is recorded alongside the generated artifact.
+
+### Build 21 artifact verification
+
+- Developer ID signed with hardened runtime and secure timestamps.
+- Signed bundles and final DMG both accepted by Apple notarization.
+- Preview ticket stapled/validated; final DMG ticket stapled/validated.
+- Final DMG Gatekeeper assessment: accepted, Notarized Developer ID.
+- Source commit: `5e7c984303b5094b450dab82f82d5a0596d65fe0` (macOS-only branch).
+- Artifact: `NetWareSnake-0.7.5-build21-arm64.dmg`.
+- SHA-256: `870b36abbed3100e2079e6afff1b4fcc4839f96f1e27e5d576d380ee84784d6e`.
+- Local candidate only; public v0.7.4 download remains unchanged. User upgrade and
+  actual screen saver bounds verification remain pending; no offline-clean-machine
+  result is claimed.
