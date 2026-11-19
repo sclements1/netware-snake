@@ -58,3 +58,20 @@ The captured host served all three displays in one process. Sharing remains proc
 - Rollback, sleep/wake and other display/host configurations beyond those reported above.
 
 Use [the release procedure](MACOS-RELEASE.md) for the complete checklist. Record exact artifact SHA-256, version/build, Mac model, macOS version, layout, date and outcome for new field tests. Do not include account details or credentials.
+
+## v0.7.5 / build 21 — Active VGA bounds candidate
+
+Prepared on a macOS-only branch based on public main, without Windows source or
+history. The tester reproduced the internal scanline margins on macOS. Historical
+4:3 now uses 112x42, 80x30 and 64x24 grids, filling the largest 4:3 viewport while
+preserving 1:2 character proportions. This extends the recovered 80x25 geometry;
+historical golden checks and movement code remain unchanged. Modern, Widescreen
+and Unified Desktop geometry are unchanged.
+
+- PASS: 34 portable regression/release checks, including active VGA bounds on wide,
+  ultrawide, 4:3, portrait and preview-sized surfaces.
+- PASS: native CPU reader, settings, wallpaper, configuration and actual view tests,
+  including enhanced 80x30 origin and existing T-layout/shared-world coverage.
+- PASS: domain, 4.2 and enhanced-coordinate sanitizer stress; both bundle signatures.
+- Physical upgrade/activation and per-size bounds confirmation remain pending.
+- Signing and notarization status is recorded alongside the generated artifact.

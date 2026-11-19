@@ -201,12 +201,12 @@ int main(int argc,char **argv) {
         NSCAssert(Core(view)==identity312 &&
             [mask isEqualToData:[NSData dataWithBytes:nw_snake_visited(Core(view)) length:cells]],@"Color change reset the animation");
         NSCAssert(HasBlue(Render(view)),@"3.12 custom color did not reach glyph rendering");
-        // Historical medium4:3 origin survives all the UI migration work.
+        // Active Medium 4:3 fills a VGA-shaped canvas with square pixels.
         settings.screenMode=NWScreenModeFourThirds;settings.size=1;settings.eatDesktop=NO;
         [settings saveToDefaults:defaults];[[NSNotificationCenter defaultCenter] postNotificationName:NWSettingsDidChangeNotification object:nil];
         [view stopAnimation];[view startAnimation];
-        NSCAssert(nw_snake_columns(Core(view))==80 && nw_snake_rows(Core(view))==25,@"Medium4:3 grid changed");
-        NSCAssert(nw_snake_x(Core(view))==38 && nw_snake_y(Core(view))==12,@"Historical origin changed");
+        NSCAssert(nw_snake_columns(Core(view))==80 && nw_snake_rows(Core(view))==30,@"Medium4:3 grid changed");
+        NSCAssert(nw_snake_x(Core(view))==39 && nw_snake_y(Core(view))==14,@"Enhanced VGA origin changed");
         // All 4.2 options run through the same native view, including forced virtual CPUs.
         settings.mode=NWModeNetWare42;settings.screenMode=NWScreenModeWidescreen;
         settings.size=0;settings.eatDesktop=YES;settings.cpuPolicy=NWCPUFixed32;
@@ -298,7 +298,7 @@ int main(int argc,char **argv) {
         TestRemoteFrameCoordinates();
         TestTLayout(defaults);
         [defaults removePersistentDomainForName:name];
-        puts("PASS native view: custom color, both-mode geometry/wallpaper/gaps, Fixed 32 simulation, measured restore, historical origin and shared worlds");
+        puts("PASS native view: custom color, both-mode geometry/wallpaper/gaps, Fixed 32 simulation, measured restore, active VGA geometry and shared worlds");
     }
     return 0;
 }

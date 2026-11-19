@@ -12,6 +12,12 @@ void nw_grid_for_view(double width,double height,int faithful,int wide,int size,
     }
     *columns=selected_columns;*rows=selected_rows;
 }
+void nw_grid_for_active_vga(int size,int *columns,int *rows) {
+    const int cols[]={112,80,64},lines[]={42,30,24};
+    if(size<0||size>2)size=1;
+    if(columns)*columns=cols[size];
+    if(rows)*rows=lines[size];
+}
 void nw_grid_metrics(double width,double height,int cols,int rows,double *cellw,double *cellh,double *x,double *y) {
     if (width<=0 || height<=0 || cols<=0 || rows<=0) {
         if(cellw)*cellw=0;

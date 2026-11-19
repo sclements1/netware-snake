@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.5 — Active 4:3 VGA bounds (build 21)
+
+- Fill the largest 4:3 rectangle in each display for the 3.12 and 4.2 modes, with one dimension reaching the full display width or height.
+- Use 112×42, 80×30 and 64×24 grids for Small, Medium and Large, preserving 8×16 character proportions and removing the internal scanline bands visible with Eat the Desktop.
+- This enhances the recovered 80×25 geometry; recovered movement code and historical golden fixtures remain unchanged.
+- Widescreen, Modern and Unified Desktop geometry retain their existing behavior.
+- Validation: 34 portable checks, native fixtures, sanitizer stress and bundle verification pass. Physical testing remains pending; distribution status is tracked in the release validation record.
+
 ## v0.7.4 — Quieter diagnostics and public release preparation (build 20)
 
 - Make detailed display mapping diagnostics opt-in and omit raw object addresses.

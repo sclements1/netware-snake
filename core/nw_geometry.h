@@ -8,6 +8,9 @@ extern "C" {
    8:16. Widescreen adds columns at the same cell proportions, no stretching. */
 void nw_grid_for_view(double width, double height, int faithful, int wide,
                       int size, int *columns, int *rows);
+/* Active 4:3 VGA grid: 112x42, 80x30, 64x24 for Small/Medium/Large.
+   Every grid has 1:2 cells and fills a fitted 4:3 viewport without scanline bands. */
+void nw_grid_for_active_vga(int size, int *columns, int *rows);
 /* Compute aspect-preserving cell dimensions and letterbox offsets. */
 void nw_grid_metrics(double view_width, double view_height, int columns, int rows,
                      double *cell_width, double *cell_height,

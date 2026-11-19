@@ -15,7 +15,7 @@
 #import <stdint.h>
 
 static NSString *const NWModuleID = @"org.netwaresnake.mac.saver";
-static NSString *const NWBuildTag = @"0.7.4";
+static NSString *const NWBuildTag = @"0.7.5";
 static const int NWBandDemo[9] = {5, 17, 28, 44, 75, 44, 28, 17, 5};
 static os_log_t NWLogHandle(void) {
     static os_log_t log;
@@ -305,9 +305,8 @@ static unsigned NWProcessorCountForSettings(NWSettings *settings) {
     if (next.screenMode != NWScreenModeUnifiedDesktop) {
         int columns = 80, rows = 25;
         if (next.screenMode == NWScreenModeFourThirds) {
-            // Multiples of five keep the VGA raster at 8:16 in every size.
-            rows = next.size == 0 ? 35 : next.size == 2 ? 20 : 25;
-            columns = rows * 16 / 5;
+            // Fill the active 4:3 viewport, preserving 8:16 character proportions.
+            nw_grid_for_active_vga((int)next.size, &columns, &rows);
         } else {
             rows = next.size == 0 ? 34 : next.size == 2 ? 18 : 25;
             double ratio = self.bounds.size.height > 0
@@ -651,8 +650,8 @@ static unsigned NWProcessorCountForSettings(NWSettings *settings) {
     if (_settings.eatDesktop)
         [_wallpaper drawInRect:self.bounds];
     double cw = 0, ch = 0, ox = 0, oy = 0;
-    nw_grid_metrics_for_mode(self.bounds.size.width, self.bounds.size.height, columns, rows,
-                             _settings.screenMode == NWScreenModeFourThirds, &cw, &ch, &ox, &oy);
+    nw_grid_metrics(self.bounds.size.width, self.bounds.size.height, columns, rows,
+                     &cw, &ch, &ox, &oy);
     if (cw <= 0 || ch <= 0)
         return;
     if (_settings.eatDesktop)

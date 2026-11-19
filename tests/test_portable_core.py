@@ -110,6 +110,7 @@ class GeometryTests(unittest.TestCase):
                         str(ROOT/'core'/'nw_geometry.c'),'-o',str(lib),'-lm'],check=True)
         cls.dll=C.CDLL(str(lib))
         cls.dll.nw_grid_for_view.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int)]
+        cls.dll.nw_grid_for_active_vga.argtypes=[C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int)]
         cls.dll.nw_grid_metrics.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double)]
         cls.dll.nw_grid_metrics_for_mode.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.c_int,C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double)]
     @classmethod
@@ -118,6 +119,43 @@ class GeometryTests(unittest.TestCase):
         c=C.c_int();r=C.c_int()
         self.dll.nw_grid_for_view(w,h,faithful,wide,size,C.byref(c),C.byref(r))
         return c.value,r.value
+    def test_active_vga_fills_one_axis_and_preserves_cells(self):
+        for size, expected in enumerate([(112, 42), (80, 30), (64, 24)]):
+            c = C.c_int()
+            r = C.c_int()
+            self.dll.nw_grid_for_active_vga(size, C.byref(c), C.byref(r))
+            self.assertEqual((c.value, r.value), expected)
+            for width, height in [
+                (640, 480),
+                (1920, 1080),
+                (3440, 1440),
+                (900, 1600),
+                (320, 180),
+            ]:
+                cw = C.c_double()
+                ch = C.c_double()
+                x = C.c_double()
+                y = C.c_double()
+                self.dll.nw_grid_metrics(
+                    width,
+                    height,
+                    c.value,
+                    r.value,
+                    C.byref(cw),
+                    C.byref(ch),
+                    C.byref(x),
+                    C.byref(y),
+                )
+                activew = c.value * cw.value
+                activeh = r.value * ch.value
+                self.assertAlmostEqual(activew / activeh, 4 / 3)
+                self.assertAlmostEqual(ch.value, 2 * cw.value)
+                self.assertTrue(
+                    abs(activew - width) < 1e-8 or abs(activeh - height) < 1e-8
+                )
+                self.assertAlmostEqual(2 * x.value + activew, width)
+                self.assertAlmostEqual(2 * y.value + activeh, height)
+
     def test_faithful_fixed_across_aspect_ratios(self):
         for w,h in [(1920,1080),(3440,1440),(1024,768),(800,600),(100,100)]:
             self.assertEqual(self.geometry(w,h,1,1,0),(80,25))

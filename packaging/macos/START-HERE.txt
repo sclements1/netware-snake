@@ -52,3 +52,12 @@ reporting an issue. Do not include passwords or signing credentials.
 
 This is an independent project, unaffiliated with Novell or the owners of the
 NetWare name. See PROVENANCE.md for research and implementation boundaries.
+
+BUILD 21: 4:3 BOUNDS
+3.12 and 4.2 now fill the largest active 4:3 rectangle in each display, reaching
+its full width or height. Medium uses 80x30 cells (640x480 at 8x16 per cell), with
+no internal top/bottom scanline bands. Small and Large use 112x42 and 64x24.
+This extends the recovered 80x25 geometry while preserving character proportions.
+After upgrading, check the Options footer for v0.7.5 / build 21. If the system
+continues showing the previous build, quit Settings and restart the Mac before
+retesting; cached screen saver hosts can retain the previous bundle.
