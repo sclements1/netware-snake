@@ -102,3 +102,15 @@ PASS: 35 portable tests, native CPU/settings/configuration/wallpaper/view tests,
 sanitizer stress, bundle build and signatures. New geometry tests cover both-axis
 coverage, cell aspect and bounded clipping at all sizes on wide, 4:3 and portrait
 surfaces. Physical Full Screen and final distribution checks remain pending.
+
+### Build 22 artifact verification
+
+Developer ID signed with hardened runtime and secure timestamps. Apple accepted
+both the signed bundles and final DMG. Preview and DMG tickets were stapled and
+validated; final Gatekeeper assessment was accepted as Notarized Developer ID.
+
+- Source: `ed1c4eda15c6df07ec94fc5b067ccaa2788e89cd` (macOS-only history).
+- Artifact: `NetWareSnake-0.7.6-build22-arm64.dmg`.
+- SHA-256: `72f9c3bb434f7fa375760b0ed54c978622298ca2d6097b39533c640749da1b3a`.
+- Candidate remains local; public download unchanged. Physical Full Screen and
+  upgrade/activation checks remain pending; no new offline-clean-machine result.
