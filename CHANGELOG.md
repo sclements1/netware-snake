@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.6 — Full Screen geometry (build 22)
+
+- Rename Widescreen to Full Screen while keeping saved screen-mode choices compatible.
+- Fill the complete display in historical Full Screen modes, preserving 1:2 character proportions. Partial edge cells are clipped instead of adding letterbox bars; portrait displays add rows as needed.
+- Keep 4:3 and Unified Desktop behavior from build 21.
+- Validation: 35 portable checks, native view/configuration/wallpaper tests, sanitizer stress and bundle checks pass. Physical Full Screen testing remains pending.
+
 ## v0.7.5 — Active 4:3 VGA bounds (build 21)
 
 - Fill the largest 4:3 rectangle in each display for the 3.12 and 4.2 modes, with one dimension reaching the full display width or height.

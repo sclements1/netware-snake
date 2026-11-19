@@ -111,6 +111,7 @@ class GeometryTests(unittest.TestCase):
         cls.dll=C.CDLL(str(lib))
         cls.dll.nw_grid_for_view.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int)]
         cls.dll.nw_grid_for_active_vga.argtypes=[C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int)]
+        cls.dll.nw_grid_for_full_screen.argtypes=[C.c_double,C.c_double,C.c_int,C.POINTER(C.c_int),C.POINTER(C.c_int),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double)]
         cls.dll.nw_grid_metrics.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double)]
         cls.dll.nw_grid_metrics_for_mode.argtypes=[C.c_double,C.c_double,C.c_int,C.c_int,C.c_int,C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double),C.POINTER(C.c_double)]
     @classmethod
@@ -155,6 +156,19 @@ class GeometryTests(unittest.TestCase):
                 )
                 self.assertAlmostEqual(2 * x.value + activew, width)
                 self.assertAlmostEqual(2 * y.value + activeh, height)
+
+    def test_full_screen_covers_both_axes_without_stretch(self):
+        for width,height in [(1920,1080),(3440,1440),(1024,768),(900,1600),(320,180)]:
+            for size in range(3):
+                c=C.c_int();r=C.c_int();cw=C.c_double();ch=C.c_double();x=C.c_double();y=C.c_double()
+                self.dll.nw_grid_for_full_screen(width,height,size,C.byref(c),C.byref(r),C.byref(cw),C.byref(ch),C.byref(x),C.byref(y))
+                self.assertGreaterEqual(c.value,40);self.assertGreaterEqual(r.value,14)
+                self.assertAlmostEqual(ch.value,2*cw.value)
+                self.assertLessEqual(x.value,1e-8);self.assertLessEqual(y.value,1e-8)
+                self.assertGreaterEqual(x.value+c.value*cw.value,width-1e-8)
+                self.assertGreaterEqual(y.value+r.value*ch.value,height-1e-8)
+                self.assertLessEqual(-x.value,cw.value*.5+1e-8)
+                self.assertLessEqual(-y.value,ch.value*.5+1e-8)
 
     def test_faithful_fixed_across_aspect_ratios(self):
         for w,h in [(1920,1080),(3440,1440),(1024,768),(800,600),(100,100)]:

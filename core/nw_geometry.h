@@ -11,6 +11,10 @@ void nw_grid_for_view(double width, double height, int faithful, int wide,
 /* Active 4:3 VGA grid: 112x42, 80x30, 64x24 for Small/Medium/Large.
    Every grid has 1:2 cells and fills a fitted 4:3 viewport without scanline bands. */
 void nw_grid_for_active_vga(int size, int *columns, int *rows);
+/* Fill the complete display with 1:2 cells. Edge cells may be cropped by less
+   than one cell; no intentional letterboxing. Invalid dimensions return zeros. */
+void nw_grid_for_full_screen(double width, double height, int size, int *columns, int *rows,
+                            double *cellw, double *cellh, double *x, double *y);
 /* Compute aspect-preserving cell dimensions and letterbox offsets. */
 void nw_grid_metrics(double view_width, double view_height, int columns, int rows,
                      double *cell_width, double *cell_height,

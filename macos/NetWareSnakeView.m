@@ -15,7 +15,7 @@
 #import <stdint.h>
 
 static NSString *const NWModuleID = @"org.netwaresnake.mac.saver";
-static NSString *const NWBuildTag = @"0.7.5";
+static NSString *const NWBuildTag = @"0.7.6";
 static const int NWBandDemo[9] = {5, 17, 28, 44, 75, 44, 28, 17, 5};
 static os_log_t NWLogHandle(void) {
     static os_log_t log;
@@ -308,11 +308,8 @@ static unsigned NWProcessorCountForSettings(NWSettings *settings) {
             // Fill the active 4:3 viewport, preserving 8:16 character proportions.
             nw_grid_for_active_vga((int)next.size, &columns, &rows);
         } else {
-            rows = next.size == 0 ? 34 : next.size == 2 ? 18 : 25;
-            double ratio = self.bounds.size.height > 0
-                               ? self.bounds.size.width / self.bounds.size.height
-                               : 1.6;
-            columns = MAX(40, MIN(4096, (int)floor(ratio * rows * 2.0)));
+            nw_grid_for_full_screen(self.bounds.size.width,self.bounds.size.height,(int)next.size,
+                                     &columns,&rows,NULL,NULL,NULL,NULL);
         }
         _columns = columns;
         _rows = rows;
@@ -650,8 +647,12 @@ static unsigned NWProcessorCountForSettings(NWSettings *settings) {
     if (_settings.eatDesktop)
         [_wallpaper drawInRect:self.bounds];
     double cw = 0, ch = 0, ox = 0, oy = 0;
-    nw_grid_metrics(self.bounds.size.width, self.bounds.size.height, columns, rows,
-                     &cw, &ch, &ox, &oy);
+    if (_settings.screenMode == NWScreenModeWidescreen) {
+        int expectedColumns=0,expectedRows=0;
+        nw_grid_for_full_screen(self.bounds.size.width,self.bounds.size.height,(int)_settings.size,
+                                &expectedColumns,&expectedRows,&cw,&ch,&ox,&oy);
+        if(expectedColumns!=columns || expectedRows!=rows)return;
+    } else nw_grid_metrics(self.bounds.size.width,self.bounds.size.height,columns,rows,&cw,&ch,&ox,&oy);
     if (cw <= 0 || ch <= 0)
         return;
     if (_settings.eatDesktop)

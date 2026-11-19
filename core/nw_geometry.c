@@ -60,3 +60,19 @@ void nw_grid_metrics_for_mode(double width,double height,int cols,int rows,int f
     if(x)*x=viewport_x;
     if(y)*y=viewport_y+40.0*scale;
 }
+
+void nw_grid_for_full_screen(double width,double height,int size,int *columns,int *rows,
+                            double *cellw,double *cellh,double *x,double *y) {
+    int cols=0,lines=0;double cw=0,ch=0,ox=0,oy=0;
+    if(isfinite(width)&&isfinite(height)&&width>0&&height>0) {
+        double low=fmax(2.0*width/4096.0,height/2048.0);
+        double high=fmin(2.0*width/40.0,height/14.0);
+        if(isfinite(low)&&isfinite(high)&&low>0&&high>=low) {
+            ch=fmax(low,fmin(high,height/(size==0?34.0:size==2?18.0:25.0)));cw=ch*.5;
+            cols=(int)ceil(width/cw-1e-9);lines=(int)ceil(height/ch-1e-9);
+            ox=(width-cols*cw)*.5;oy=(height-lines*ch)*.5;
+        }
+    }
+    if(columns)*columns=cols;if(rows)*rows=lines;
+    if(cellw)*cellw=cw;if(cellh)*cellh=ch;if(x)*x=ox;if(y)*y=oy;
+}

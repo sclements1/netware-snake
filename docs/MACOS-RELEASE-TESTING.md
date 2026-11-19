@@ -88,3 +88,17 @@ and Unified Desktop geometry are unchanged.
 - Local candidate only; public v0.7.4 download remains unchanged. User upgrade and
   actual screen saver bounds verification remain pending; no offline-clean-machine
   result is claimed.
+
+## v0.7.6 / build 22 — Full Screen candidate
+
+Built from the macOS-only branch, with no Windows source/history. Widescreen is
+renamed Full Screen (stored index unchanged). Historical Full Screen geometry
+covers both axes with 1:2 characters and crops at most half a cell per edge.
+Portrait layouts add rows instead of enforcing an 80-column minimum that causes
+large top/bottom bands. Modern's existing display-union renderer and 4:3/Unified
+geometry retain their previous behavior.
+
+PASS: 35 portable tests, native CPU/settings/configuration/wallpaper/view tests,
+sanitizer stress, bundle build and signatures. New geometry tests cover both-axis
+coverage, cell aspect and bounded clipping at all sizes on wide, 4:3 and portrait
+surfaces. Physical Full Screen and final distribution checks remain pending.

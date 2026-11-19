@@ -61,3 +61,9 @@ This extends the recovered 80x25 geometry while preserving character proportions
 After upgrading, check the Options footer for v0.7.5 / build 21. If the system
 continues showing the previous build, quit Settings and restart the Mac before
 retesting; cached screen saver hosts can retain the previous bundle.
+
+BUILD 22: FULL SCREEN
+The former Widescreen choice is now Full Screen, keeping the existing saved
+selection. It fills both display dimensions while preserving 1:2 characters.
+At most a partial cell is cropped along an edge; there are no movie-style bars.
+Check the Options footer for v0.7.6 / build 22 after installing this candidate.

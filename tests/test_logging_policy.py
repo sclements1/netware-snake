@@ -49,10 +49,10 @@ class ProductionPolicyTests(unittest.TestCase):
         for name in ("Info.plist", "Info.preview.plist"):
             with (ROOT / "macos" / name).open("rb") as file:
                 info = plistlib.load(file)
-            self.assertEqual(info["CFBundleShortVersionString"], "0.7.5")
-            self.assertEqual(info["CFBundleVersion"], "21")
-        self.assertIn("0.7.5", (ROOT / "build-macos.sh").read_text())
-        self.assertIn("0.7.5", (ROOT / "install-macos.sh").read_text())
+            self.assertEqual(info["CFBundleShortVersionString"], "0.7.6")
+            self.assertEqual(info["CFBundleVersion"], "22")
+        self.assertIn("0.7.6", (ROOT / "build-macos.sh").read_text())
+        self.assertIn("0.7.6", (ROOT / "install-macos.sh").read_text())
 
 
 if __name__ == "__main__":

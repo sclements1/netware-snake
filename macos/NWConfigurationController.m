@@ -111,7 +111,7 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
         _gapsBox.toolTip = @"Keep crossings filled instead of preserving the original erasure gaps.";
         NWLabel(options, @"Screen mode", NSMakeRect(0, 334, 138, 20), NO);
         _screenPopup = [self popupInView:options frame:NSMakeRect(152, 330, 460, 27)
-            titles:@[@"4:3 mode", @"Widescreen mode", @"Unified desktop mode"] identifier:@"screenMode"];
+            titles:@[@"4:3 mode", @"Full Screen", @"Unified desktop mode"] identifier:@"screenMode"];
         _screenHint = NWLabel(options, @"", NSMakeRect(152, 290, 460, 34), YES);
         _eatBox = [self checkboxInView:options frame:NSMakeRect(0, 252, 612, 24) title:@"Eat the desktop" identifier:@"eatDesktop"];
         NWLabel(options, @"Wallpaper is captured once. Cells visited by the trail turn black.", NSMakeRect(20, 216, 592, 30), YES);
@@ -140,8 +140,8 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
             title:@"Save" action:@selector(saveSettings:) identifier:@"save"];
         save.keyEquivalent = @"\r";
         NSBundle *bundle = [NSBundle bundleForClass:[NWConfigurationController class]];
-        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"0.7.5";
-        NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"21";
+        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"0.7.6";
+        NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"22";
         NSTextField *footer = NWLabel(content, [NSString stringWithFormat:@"NetWare Snake v%@ · build %@", version, build],
             NSMakeRect(24, 14, 612, 20), YES);
         footer.alignment = NSTextAlignmentCenter; footer.textColor = NSColor.tertiaryLabelColor;
@@ -188,7 +188,7 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
     if (smp) [_colorWell deactivate];
     _colorWell.hidden = smp; _colorStartPopup.hidden = !smp;
     _cpuPolicyPopup.hidden = !smp || modern; _cpuPolicyLabel.hidden = !smp; _cpuCountLabel.hidden = !smp;
-    NSArray<NSString *> *hints = @[@"A centered 4:3 console on each screen.", @"The console fills each screen's width.",
+    NSArray<NSString *> *hints = @[@"A centered 4:3 console on each screen.", @"Fill each display, preserving character proportions.",
         @"One shared desktop spans all macOS screens."];
     _screenHint.stringValue = hints[_draft.screenMode];
     NSUInteger host = MAX((NSUInteger)1, NSProcessInfo.processInfo.processorCount);
