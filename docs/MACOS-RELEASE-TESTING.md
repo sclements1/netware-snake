@@ -133,3 +133,16 @@ Field checks pending: Modern summary and CPU Details layout, scrolling, Done and
 Cancel in both the preview application and installed screen saver Options; palette
 changes; retained settings; upgrade/activation with the build 23 footer. Signing
 and artifact verification will be recorded after release preparation.
+
+### Build 23 preparation status
+
+- Source: `f4c230cc25bc917f5a93f4b87cd96bc00886a03c` (clean macOS-only history).
+- PASS: 35 portable tests, native CPU/settings/wallpaper/topology/configuration/
+  Modern/view fixtures, sanitizer stress and bundle signature checks.
+- Saver and preview Developer ID signed with hardened runtime and timestamps.
+- Apple submission stopped before upload: the `netware-snake-notary` Keychain
+  profile was unavailable. Notarization, stapling and final DMG verification are
+  pending restoration of the profile. No notarization success is claimed.
+- Signed bundles retained locally in
+  `build/releases/20261126T050253.281761Z/signed-bundles.zip`.
+- No public source, release or Windows artifact was changed.
