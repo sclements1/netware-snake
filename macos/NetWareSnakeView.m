@@ -15,7 +15,7 @@
 #import <stdint.h>
 
 static NSString *const NWModuleID = @"org.netwaresnake.mac.saver";
-static NSString *const NWBuildTag = @"0.7.6";
+static NSString *const NWBuildTag = @"0.7.7";
 static const int NWBandDemo[9] = {5, 17, 28, 44, 75, 44, 28, 17, 5};
 static os_log_t NWLogHandle(void) {
     static os_log_t log;

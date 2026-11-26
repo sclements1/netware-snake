@@ -114,3 +114,22 @@ validated; final Gatekeeper assessment was accepted as Notarized Developer ID.
 - SHA-256: `72f9c3bb434f7fa375760b0ed54c978622298ca2d6097b39533c640749da1b3a`.
 - Candidate remains local; public download unchanged. Physical Full Screen and
   upgrade/activation checks remain pending; no new offline-clean-machine result.
+
+## v0.7.7 / build 23 — Modern CPU details candidate
+
+Modern Options uses the animation's shared topology detector to show host and
+animated counts, reported class totals and adaptive sizes. CPU Details lists each
+animated logical processor, reported class, size and palette color. Missing or
+unsupported metadata remains Unclassified with Medium sizing. Full host counts
+remain visible above the 128-snake limit; class totals describe the animated subset.
+
+Native fixtures cover synthetic E/P/S/unknown CPUs, immutable snapshots, zero-count
+fallback, hosts above 128 CPUs, all 32 palette offsets, and opening/closing the
+details without changing saved preferences. The build host reports 10 logical
+processors: 4 Efficiency and 6 Performance. The native bitmap preview returned no
+RGB content, so screenshot inspection is not claimed.
+
+Field checks pending: Modern summary and CPU Details layout, scrolling, Done and
+Cancel in both the preview application and installed screen saver Options; palette
+changes; retained settings; upgrade/activation with the build 23 footer. Signing
+and artifact verification will be recorded after release preparation.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.7 — Modern CPU details (build 23)
+
+- Show the host logical processor count, animated snake count and detected class totals in Modern Options, with the size assigned to each class.
+- Add a read-only CPU Details sheet listing each animated logical processor, reported class, snake size and palette color. Colors follow the selected CPU 0 color.
+- Share the existing topology detector between the animation and configuration UI. Missing or unsupported classifications remain Unclassified and use Medium; only reported E/P/S classes receive adaptive sizing.
+- Retain the 128-snake limit while showing the full host count. On larger hosts, label class totals as covering the animated processors.
+- Add native coverage for reported classes, unknown fallback, the cap, palette offsets and preference preservation. Actual Options presentation and activation remain field checks.
+
 ## v0.7.6 — Full Screen geometry (build 22)
 
 - Rename Widescreen to Full Screen while keeping saved screen-mode choices compatible.

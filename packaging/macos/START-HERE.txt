@@ -37,8 +37,11 @@ Preferences are retained, so a reinstall can reuse your settings.
 ABOUT THE MODES
 NetWare 3.12: one snake, Faithful red by default.
 NetWare 4.2: historical palette and detected or simulated CPU choices.
-Modern: Unified Desktop, up to 128 logical CPUs, adaptive E/P/S core sizing.
-Unknown core types use Medium size. Modern adapts historical crossing behavior.
+Modern: Unified Desktop, up to 128 logical CPUs, adaptive reported CPU classes.
+Efficiency (E) uses Small, Performance (P) uses Medium, reported S uses Large.
+Unclassified processors use Medium. Options shows detected class counts;
+CPU Details lists each animated CPU, its size and current palette color.
+Modern adapts historical crossing behavior.
 
 Unified animation is shared within one host process. macOS configurations that
 use separate screen saver host processes may show independent animations.
@@ -58,7 +61,7 @@ BUILD 21: 4:3 BOUNDS
 its full width or height. Medium uses 80x30 cells (640x480 at 8x16 per cell), with
 no internal top/bottom scanline bands. Small and Large use 112x42 and 64x24.
 This extends the recovered 80x25 geometry while preserving character proportions.
-After upgrading, check the Options footer for v0.7.5 / build 21. If the system
+After upgrading, check the Options footer against RELEASE-STATUS.txt. If the system
 continues showing the previous build, quit Settings and restart the Mac before
 retesting; cached screen saver hosts can retain the previous bundle.
 
@@ -66,4 +69,9 @@ BUILD 22: FULL SCREEN
 The former Widescreen choice is now Full Screen, keeping the existing saved
 selection. It fills both display dimensions while preserving 1:2 characters.
 At most a partial cell is cropped along an edge; there are no movie-style bars.
-Check the Options footer for v0.7.6 / build 22 after installing this candidate.
+
+BUILD 23: MODERN CPU DETAILS
+Modern Options now shows detected CPU counts and reported classifications.
+CPU Details opens a read-only list of animated CPUs, sizes and palette colors.
+Hosts over 128 CPUs show the full count, with details for the animated subset.
+Check the Options footer for v0.7.7 / build 23 after installing this candidate.

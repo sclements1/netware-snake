@@ -1,12 +1,15 @@
 #import "NWConfigurationController.h"
+#import "NWCPUTopology.h"
 #include <math.h>
 
-@interface NWConfigurationController ()
+@interface NWConfigurationController () <NSTableViewDataSource, NSTableViewDelegate>
 - (void)modeChanged:(id)sender;
 - (void)controlChanged:(id)sender;
 - (void)restoreDefaults:(id)sender;
 - (void)saveSettings:(id)sender;
 - (void)cancelSettings:(id)sender;
+- (void)showCPUDetails:(id)sender;
+- (void)closeCPUDetails:(id)sender;
 @end
 
 @implementation NWConfigurationController {
@@ -18,6 +21,12 @@
     NSColorWell *_colorWell;
     NSButton *_gapsBox, *_eatBox;
     NSTextField *_adaptiveLabel;
+    NWCPUTopology *_topology;
+    NSButton *_cpuDetailsButton;
+    NSPanel *_cpuDetailsPanel;
+    NSTextField *_cpuDetailsSummary;
+    NSTableView *_cpuDetailsTable;
+    NSArray<NSDictionary<NSString *, id> *> *_cpuRows;
     NSTextField *_colorLabel, *_cpuPolicyLabel, *_screenHint, *_cpuCountLabel;
 }
 
@@ -83,7 +92,7 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
             titles:@[@"NetWare 3.12", @"NetWare 4.2", @"Modern"] identifier:@"mode"];
         _modePopup.action = @selector(modeChanged:); _modePopup.menu.autoenablesItems = NO;
         NSMenuItem *modern = [_modePopup itemAtIndex:NWModeModern]; modern.enabled = YES;
-        modern.toolTip = @"Planned. Modern behavior has not been defined.";
+        modern.toolTip = @"One snake per detected logical processor, up to 128, sized by its reported CPU class.";
         NWLabel(content, @"Modern: host CPUs (up to 128), with adaptive core sizing.", NSMakeRect(176, 595, 460, 24), YES);
         NSBox *topRule = [[NSBox alloc] initWithFrame:NSMakeRect(24, 584, 612, 1)];
         topRule.boxType = NSBoxSeparator; [content addSubview:topRule];
@@ -128,6 +137,10 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
         _cpuPolicyPopup = [self popupInView:options frame:NSMakeRect(152, 38, 460, 27)
             titles:@[@"Detected number up to 31 (Historically accurate)", @"Detected number up to 32", @"Fixed 32"] identifier:@"cpuPolicy"];
         _cpuCountLabel = NWLabel(options, @"", NSMakeRect(152, 0, 460, 32), YES);
+        _cpuCountLabel.identifier = @"cpuSummary";
+        _cpuCountLabel.selectable = YES;
+        _cpuDetailsButton = [self buttonInView:options frame:NSMakeRect(0, 0, 138, 28)
+            title:@"CPU Details…" action:@selector(showCPUDetails:) identifier:@"cpuDetails"];
 
         NSBox *bottomRule = [[NSBox alloc] initWithFrame:NSMakeRect(24, 101, 612, 1)];
         bottomRule.boxType = NSBoxSeparator; [content addSubview:bottomRule];
@@ -140,8 +153,8 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
             title:@"Save" action:@selector(saveSettings:) identifier:@"save"];
         save.keyEquivalent = @"\r";
         NSBundle *bundle = [NSBundle bundleForClass:[NWConfigurationController class]];
-        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"0.7.6";
-        NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"22";
+        NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"0.7.7";
+        NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"23";
         NSTextField *footer = NWLabel(content, [NSString stringWithFormat:@"NetWare Snake v%@ · build %@", version, build],
             NSMakeRect(24, 14, 612, 20), YES);
         footer.alignment = NSTextAlignmentCenter; footer.textColor = NSColor.tertiaryLabelColor;
@@ -150,7 +163,12 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
     return self;
 }
 - (NSPanel *)panel { return _panel; }
-- (void)reloadFromDefaults { _draft = [[NWSettings settingsWithDefaults:_defaults] copy]; [self populateControls]; }
+- (void)reloadFromDefaults {
+    [self closeCPUDetails:nil];
+    _topology = [NWCPUTopology detect];
+    _draft = [[NWSettings settingsWithDefaults:_defaults] copy];
+    [self populateControls];
+}
 - (void)populateControls {
     [_modePopup selectItemAtIndex:_draft.mode]; [_screenPopup selectItemAtIndex:_draft.screenMode];
     [_sizePopup selectItemAtIndex:_draft.size];
@@ -179,10 +197,12 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
     BOOL smp = _draft.mode != NWModeNetWare312;
     BOOL modern = _draft.mode == NWModeModern;
     _screenPopup.enabled=!modern;
-    if(!_adaptiveLabel)_adaptiveLabel=NWLabel(_sizePopup.superview,@"Adaptive — E: Small · P: Medium · S: Large",_sizePopup.frame,NO);
+    if(!_adaptiveLabel)_adaptiveLabel=NWLabel(_sizePopup.superview,@"Adaptive — based on detected CPU classes",_sizePopup.frame,NO);
     _adaptiveLabel.hidden=!modern;
     _sizePopup.hidden=modern;
-    _cpuCountLabel.frame=modern?NSMakeRect(152,22,460,50):NSMakeRect(152,0,460,32);
+    _cpuCountLabel.frame=modern?NSMakeRect(152,0,460,74):NSMakeRect(152,0,460,32);
+    _cpuPolicyLabel.frame=modern?NSMakeRect(0,54,138,20):NSMakeRect(0,42,138,20);
+    _cpuDetailsButton.hidden=!modern;
     _sizePopup.enabled=!modern;
     _colorLabel.stringValue = smp ? @"CPU 0 color" : @"Snake color";
     if (smp) [_colorWell deactivate];
@@ -192,7 +212,11 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
         @"One shared desktop spans all macOS screens."];
     _screenHint.stringValue = hints[_draft.screenMode];
     NSUInteger host = MAX((NSUInteger)1, NSProcessInfo.processInfo.processorCount);
-    if(modern) _cpuCountLabel.stringValue=[NSString stringWithFormat:@"%lu host CPUs · %lu snakes · Adaptive: E small, P medium, S large. Unknown: medium.",(unsigned long)host,(unsigned long)MIN(host,(NSUInteger)128)];
+    if(modern) {
+        _cpuCountLabel.stringValue = _topology.summary;
+        _cpuRows = [_topology rowsForColorStart:_draft.colorStart];
+        [_cpuDetailsTable reloadData];
+    }
     else if (_draft.cpuPolicy == NWCPUFixed32) _cpuCountLabel.stringValue = [NSString stringWithFormat:
         @"32 simulated CPUs. Host has %lu logical CPUs.", (unsigned long)host];
     else {
@@ -200,6 +224,96 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
         _cpuCountLabel.stringValue = [NSString stringWithFormat:@"Uses %lu of %lu host logical CPUs. One snake per CPU.",
             (unsigned long)used, (unsigned long)host];
     }
+}
+- (void)showCPUDetails:(id)sender {
+    (void)sender;
+    if (_draft.mode != NWModeModern) return;
+    if (!_cpuDetailsPanel) {
+        _cpuDetailsPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0,0,660,430)
+            styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
+            backing:NSBackingStoreBuffered defer:NO];
+        _cpuDetailsPanel.title = @"Modern CPU Details";
+        _cpuDetailsPanel.identifier = @"cpuDetailsPanel";
+        _cpuDetailsPanel.delegate = self;
+        _cpuDetailsPanel.releasedWhenClosed = NO;
+        NSView *content = _cpuDetailsPanel.contentView;
+        NSTextField *title = NWLabel(content,@"Detected CPUs",NSMakeRect(24,382,612,28),NO);
+        title.font = [NSFont systemFontOfSize:20 weight:NSFontWeightSemibold];
+        _cpuDetailsSummary = NWLabel(content,@"",NSMakeRect(24,306,612,70),YES);
+        _cpuDetailsSummary.identifier = @"cpuDetailsSummary";
+        _cpuDetailsSummary.selectable = YES;
+        NWLabel(content,@"One row per animated logical processor. Unclassified CPUs use Medium.",
+            NSMakeRect(24,277,612,22),YES);
+        NSScrollView *scroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(24,62,612,208)];
+        scroll.hasVerticalScroller = YES;
+        scroll.borderType = NSBezelBorder;
+        _cpuDetailsTable = [[NSTableView alloc] initWithFrame:scroll.bounds];
+        _cpuDetailsTable.identifier = @"cpuDetailsTable";
+        _cpuDetailsTable.dataSource = self;
+        _cpuDetailsTable.delegate = self;
+        _cpuDetailsTable.rowHeight = 24;
+        _cpuDetailsTable.usesAlternatingRowBackgroundColors = YES;
+        _cpuDetailsTable.allowsMultipleSelection = YES;
+        NSArray *identifiers = @[@"cpu",@"classification",@"size",@"color"];
+        NSArray *titles = @[@"CPU",@"Reported class",@"Snake size",@"Snake color"];
+        const CGFloat widths[] = {48,198,100,210};
+        for(NSUInteger i=0;i<identifiers.count;++i) {
+            NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:identifiers[i]];
+            column.title=titles[i];column.width=widths[i];
+            column.editable=NO;
+            [_cpuDetailsTable addTableColumn:column];
+        }
+        scroll.documentView = _cpuDetailsTable;
+        [content addSubview:scroll];
+        [self buttonInView:content frame:NSMakeRect(540,16,96,30) title:@"Done"
+            action:@selector(closeCPUDetails:) identifier:@"closeCPUDetails"];
+    }
+    _cpuRows = [_topology rowsForColorStart:_draft.colorStart];
+    _cpuDetailsSummary.stringValue = _topology.summary;
+    [_cpuDetailsTable reloadData];
+    if (!_cpuDetailsPanel.sheetParent) [_panel beginSheet:_cpuDetailsPanel completionHandler:nil];
+}
+- (void)closeCPUDetails:(id)sender {
+    (void)sender;
+    if (_cpuDetailsPanel.sheetParent) [_cpuDetailsPanel.sheetParent endSheet:_cpuDetailsPanel];
+    [_cpuDetailsPanel orderOut:nil];
+}
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    (void)tableView;
+    return (NSInteger)_cpuRows.count;
+}
+- (id)tableView:(NSTableView *)tableView objectValueForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
+    (void)tableView;
+    if(row<0 || (NSUInteger)row>=_cpuRows.count)return nil;
+    return _cpuRows[(NSUInteger)row][column.identifier];
+}
+- (NSView *)tableView:(NSTableView *)tableView viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
+    if(row<0 || (NSUInteger)row>=_cpuRows.count)return nil;
+    NSDictionary *cpu = _cpuRows[(NSUInteger)row];
+    NSTableCellView *cell = [tableView makeViewWithIdentifier:column.identifier owner:self];
+    BOOL color = [column.identifier isEqual:@"color"];
+    if(!cell) {
+        cell = [[NSTableCellView alloc] initWithFrame:NSMakeRect(0,0,column.width,24)];
+        cell.identifier=column.identifier;
+        NSTextField *text = [NSTextField labelWithString:@""];
+        text.frame=NSMakeRect(color?28:4,3,column.width-(color?32:8),18);
+        text.autoresizingMask=NSViewWidthSizable;
+        text.font=[NSFont systemFontOfSize:12];
+        text.lineBreakMode=NSLineBreakByTruncatingTail;
+        [cell addSubview:text];cell.textField=text;
+        if(color) {
+            NSImageView *image = [[NSImageView alloc] initWithFrame:NSMakeRect(4,6,18,12)];
+            [cell addSubview:image];cell.imageView=image;
+        }
+    }
+    cell.textField.stringValue=[cpu[column.identifier] description];
+    if(color) {
+        NSColor *swatch=NWAttributeColor([cpu[@"attribute"] unsignedIntegerValue]);
+        cell.imageView.image=[NSImage imageWithSize:NSMakeSize(18,12) flipped:NO drawingHandler:^BOOL(NSRect rect) {
+            [swatch setFill];NSRectFill(NSInsetRect(rect,1,1));return YES;
+        }];
+    }
+    return cell;
 }
 - (void)modeChanged:(id)sender {
     (void)sender; [self readControlsIntoDraft];
@@ -210,6 +324,7 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
 - (void)controlChanged:(id)sender { (void)sender; [self readControlsIntoDraft]; [self populateControls]; }
 - (void)restoreDefaults:(id)sender { (void)sender; [_draft resetCurrentModeToDefaults]; [self populateControls]; }
 - (void)dismissWithResponse:(NSModalResponse)response {
+    [self closeCPUDetails:nil];
     [_colorWell deactivate];
     NSWindow *parent = _panel.sheetParent; if (parent) [parent endSheet:_panel returnCode:response]; [_panel orderOut:nil];
 }
@@ -219,5 +334,9 @@ static NSColor *NWAttributeColor(NSUInteger attribute) {
     [self dismissWithResponse:NSModalResponseOK];
 }
 - (void)cancelSettings:(id)sender { (void)sender; [self dismissWithResponse:NSModalResponseCancel]; }
-- (BOOL)windowShouldClose:(NSWindow *)sender { (void)sender; [self cancelSettings:nil]; return NO; }
+- (BOOL)windowShouldClose:(NSWindow *)sender {
+    if(sender==_cpuDetailsPanel)[self closeCPUDetails:nil];
+    else [self cancelSettings:nil];
+    return NO;
+}
 @end

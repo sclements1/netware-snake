@@ -3,6 +3,8 @@
    requests a preview PNG and requires working AppKit rendering services. */
 #import <Cocoa/Cocoa.h>
 #import "NWConfigurationController.h"
+#import "NWCPUTopology.h"
+#import <objc/runtime.h>
 #include <assert.h>
 
 static NSView *findView(NSView *view, NSString *identifier) {
@@ -153,6 +155,12 @@ int main(int argc, const char *argv[]) {
         NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:domain];
         [defaults removePersistentDomainForName:domain]; [defaults setInteger:0 forKey:@"mode"]; [defaults synchronize];
         NSDictionary *before = persistentValues(defaults, domain);
+        NSMutableArray *types=[NSMutableArray new];
+        for(NSUInteger p=0;p<128;++p)[types addObject:@[@"E",@"P",@"S",@"Unknown"][p%4]];
+        NWCPUTopology *topology=[[NWCPUTopology alloc] initWithDetectedCount:256 types:types];
+        Method detect=class_getClassMethod(NWCPUTopology.class,@selector(detect));
+        IMP fixture=imp_implementationWithBlock(^NWCPUTopology *(id receiver){(void)receiver;return topology;});
+        IMP original=method_setImplementation(detect,fixture);
         NWConfigurationController *controller = [[NWConfigurationController alloc] initWithDefaults:defaults];
         NSView *view = controller.panel.contentView; assert(view != nil);
         assert(controller.panel.frame.size.height < 900);
@@ -249,6 +257,46 @@ int main(int argc, const char *argv[]) {
         selectItem(mode,NWModeModern);
         assert(popup(view,@"screenMode").indexOfSelectedItem==NWScreenModeUnifiedDesktop);
         assert(!popup(view,@"screenMode").enabled && popup(view,@"size").hidden && popup(view,@"cpuPolicy").hidden);
+        assert(!button(view,@"cpuDetails").hidden);
+        NSTextField *summary=(NSTextField *)findView(view,@"cpuSummary");
+        assert([summary.stringValue containsString:@"256 logical processors detected · 128 snakes"]);
+        assert([summary.stringValue containsString:@"Efficiency (E): 32"]);
+        NSRect textBounds=[summary.stringValue boundingRectWithSize:NSMakeSize(summary.frame.size.width,CGFLOAT_MAX)
+            options:NSStringDrawingUsesLineFragmentOrigin attributes:@{NSFontAttributeName:summary.font}];
+        assert(textBounds.size.height<=summary.frame.size.height);
+
+        NSDictionary *beforeDetails=persistentValues(defaults,domain);
+        [controller.panel orderFront:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.1]];
+        [button(view,@"cpuDetails") performClick:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+        NSWindow *details=[controller valueForKey:@"cpuDetailsPanel"];assert(details!=nil);
+        NSTableView *table=(NSTableView *)findView(details.contentView,@"cpuDetailsTable");
+        assert([table isKindOfClass:NSTableView.class] && table.numberOfRows==128);
+        NSTableColumn *cpuColumn=[table tableColumnWithIdentifier:@"cpu"];
+        NSTableColumn *classColumn=[table tableColumnWithIdentifier:@"classification"];
+        NSTableColumn *sizeColumn=[table tableColumnWithIdentifier:@"size"];
+        NSTableColumn *colorColumn=[table tableColumnWithIdentifier:@"color"];
+        assert([[table.dataSource tableView:table objectValueForTableColumn:cpuColumn row:127] unsignedIntegerValue]==127);
+        assert([[table.dataSource tableView:table objectValueForTableColumn:classColumn row:0] isEqual:@"Efficiency (E)"]);
+        assert([[table.dataSource tableView:table objectValueForTableColumn:sizeColumn row:3] isEqual:@"Medium"]);
+        NSString *originalColor=[table.dataSource tableView:table objectValueForTableColumn:colorColumn row:0];
+        assert([originalColor isEqual:[NWSettings paletteColorNameForAttribute:[NWSettings paletteAttributeForCPU:0 colorStart:0]]]);
+        assert([beforeDetails isEqualToDictionary:persistentValues(defaults,domain)]);
+        [button(details.contentView,@"closeCPUDetails") performClick:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+        assert(controller.panel.attachedSheet==nil);
+        selectItem(popup(view,@"colorStart"),1);
+        [button(view,@"cpuDetails") performClick:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+        details=[controller valueForKey:@"cpuDetailsPanel"];assert(details!=nil);
+        table=(NSTableView *)findView(details.contentView,@"cpuDetailsTable");
+        assert(![[table.dataSource tableView:table objectValueForTableColumn:colorColumn row:0] isEqual:originalColor]);
+        assert([beforeDetails isEqualToDictionary:persistentValues(defaults,domain)]);
+        [button(details.contentView,@"closeCPUDetails") performClick:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.1]];
+        selectItem(mode,NWModeNetWare42);assert(button(view,@"cpuDetails").hidden);
+        selectItem(mode,NWModeModern);
         selectItem(popup(view,@"speed"),2);
         selectItem(mode,NWModeNetWare312);selectItem(mode,NWModeModern);
         assert(popup(view,@"speed").indexOfSelectedItem==2);
@@ -259,9 +307,17 @@ int main(int argc, const char *argv[]) {
         BOOL renderingRequested = argc > 1;
         NSString *path = renderingRequested ? [NSString stringWithUTF8String:argv[1]] : nil;
         BOOL rendered = renderingRequested && renderPreview(view, path);
+        if(argc>2) {
+            [button(view,@"cpuDetails") performClick:nil];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:.25]];
+            NSWindow *details=controller.panel.attachedSheet;
+            assert(details && renderPreview(details.contentView,[NSString stringWithUTF8String:argv[2]]));
+            [button(details.contentView,@"closeCPUDetails") performClick:nil];
+        }
+        method_setImplementation(detect,original);imp_removeBlock(fixture);
         [NSNotificationCenter.defaultCenter removeObserver:observer];
         [defaults removePersistentDomainForName:domain]; [defaults synchronize];
-        puts("Native configuration: separate mode drafts, 3.12 color, 32 CPU color swatches, CPU policies, forced/restored load source, Restore/Cancel/Save PASS");
+        puts("Native configuration: separate mode drafts, 3.12 color, 32 CPU color swatches, CPU policies, forced/restored load source, Restore/Cancel/Save and Modern CPU summary/details PASS");
         if (rendered) printf("Settings preview: %s\n", path.fileSystemRepresentation);
         else if (renderingRequested) return 2;
     }

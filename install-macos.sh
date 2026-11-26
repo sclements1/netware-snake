@@ -12,8 +12,8 @@ if [[ ! -s "$SOURCE/Contents/MacOS/NetWareSnake" || ! -f "$SOURCE/Contents/Info.
 fi
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$SOURCE/Contents/Info.plist")
 BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$SOURCE/Contents/Info.plist")
-if [[ "$VERSION" != '0.7.6' || "$BUILD" != '22' ]]; then
-  echo "ERROR: Expected v0.7.6 (22), got $VERSION ($BUILD). No changes made." >&2
+if [[ "$VERSION" != '0.7.7' || "$BUILD" != '23' ]]; then
+  echo "ERROR: Expected v0.7.7 (23), got $VERSION ($BUILD). No changes made." >&2
   exit 1
 fi
 if pgrep -x 'System Settings' >/dev/null; then

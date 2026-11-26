@@ -1,5 +1,5 @@
 #import "NWModernSession.h"
-#import <IOKit/IOKitLib.h>
+#import "NWCPUTopology.h"
 @implementation NWModernSession {
     nw4_session *_sessions[128];
     nw_desktop_layout _layouts[128];
@@ -8,39 +8,7 @@
     uint64_t _interval;
 }
 + (NSArray<NSString *> *)hostCoreTypes {
-    NSUInteger count =
-        MIN((NSUInteger)128, MAX((NSUInteger)1, NSProcessInfo.processInfo.processorCount));
-    NSMutableArray *types = [NSMutableArray new];
-    for (NSUInteger p = 0; p < count; p++)
-        [types addObject:@"Unknown"];
-    io_registry_entry_t cpus = IORegistryEntryFromPath(kIOMainPortDefault, "IODeviceTree:/cpus");
-    io_iterator_t iterator = 0;
-    if (cpus &&
-        IORegistryEntryGetChildIterator(cpus, kIODeviceTreePlane, &iterator) == KERN_SUCCESS) {
-        io_registry_entry_t cpu;
-        while ((cpu = IOIteratorNext(iterator))) {
-            NSDictionary *properties = nil;
-            CFMutableDictionaryRef raw = NULL;
-            if (IORegistryEntryCreateCFProperties(cpu, &raw, kCFAllocatorDefault, 0) ==
-                KERN_SUCCESS)
-                properties = CFBridgingRelease(raw);
-            NSNumber *index = properties[@"logical-cpu-id"];
-            id value = properties[@"cluster-type"];
-            NSString *type = [value isKindOfClass:NSData.class]
-                                 ? [[NSString alloc] initWithData:value
-                                                         encoding:NSUTF8StringEncoding]
-                                 : value;
-            type = [type stringByTrimmingCharactersInSet:NSCharacterSet.controlCharacterSet];
-            if ([index isKindOfClass:NSNumber.class] && index.unsignedIntegerValue < count &&
-                [@[ @"E", @"P", @"S" ] containsObject:type])
-                types[index.unsignedIntegerValue] = type;
-            IOObjectRelease(cpu);
-        }
-        IOObjectRelease(iterator);
-    }
-    if (cpus)
-        IOObjectRelease(cpus);
-    return types;
+    return [NWCPUTopology detect].types;
 }
 - (instancetype)initWithSettings:(NWSettings *)settings
                       rectangles:(NSArray<NSValue *> *)rectangles
