@@ -149,4 +149,4 @@ changes; retained settings; upgrade/activation with the build 23 footer.
   `build/releases/20261126T050253.281761Z/signed-bundles.zip`.
 - The final DMG is in the same directory. Physical installation and CPU Details
   UI checks remain pending; no clean-machine offline result is claimed.
-- No public source, release or Windows artifact was changed.
+- Published on November 30, 2026 as [v0.7.7](https://github.com/sclements1/netware-snake/releases/tag/v0.7.7), with the finalized DMG and matching checksum. Windows artifacts remain private and unchanged.
