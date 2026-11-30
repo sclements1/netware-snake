@@ -131,8 +131,7 @@ RGB content, so screenshot inspection is not claimed.
 
 Field checks pending: Modern summary and CPU Details layout, scrolling, Done and
 Cancel in both the preview application and installed screen saver Options; palette
-changes; retained settings; upgrade/activation with the build 23 footer. Signing
-and artifact verification will be recorded after release preparation.
+changes; retained settings; upgrade/activation with the build 23 footer.
 
 ### Build 23 preparation status
 
@@ -140,9 +139,14 @@ and artifact verification will be recorded after release preparation.
 - PASS: 35 portable tests, native CPU/settings/wallpaper/topology/configuration/
   Modern/view fixtures, sanitizer stress and bundle signature checks.
 - Saver and preview Developer ID signed with hardened runtime and timestamps.
-- Apple submission stopped before upload: the `netware-snake-notary` Keychain
-  profile was unavailable. Notarization, stapling and final DMG verification are
-  pending restoration of the profile. No notarization success is claimed.
+- On November 30, 2026, after restoration of the local Keychain profile, Apple
+  accepted both the signed bundles and final DMG. The preview and DMG tickets
+  were stapled and validated. Final DMG signature verification passed; Gatekeeper
+  accepted it as Notarized Developer ID.
+- Artifact: `NetWareSnake-0.7.7-build23-arm64.dmg`.
+- SHA-256: `dc09c10393a0d5a6776a9eeff50877cdbf901ab6d0809a243997b23f7da43483`.
 - Signed bundles retained locally in
   `build/releases/20261126T050253.281761Z/signed-bundles.zip`.
+- The final DMG is in the same directory. Physical installation and CPU Details
+  UI checks remain pending; no clean-machine offline result is claimed.
 - No public source, release or Windows artifact was changed.
