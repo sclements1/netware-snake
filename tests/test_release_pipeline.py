@@ -92,3 +92,47 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "payload changed"):
                 release.main()
             run.assert_not_called()
+
+    def test_disk_image_creation_preserves_host_compatibility(self):
+        hosts = (("13.7.8", "hdiutil"), ("14.0", "diskutil"), ("27.2.1", "diskutil"))
+        for version, tool in hosts:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                payload = folder / "staged payload"
+                payload.mkdir()
+                state = dict(
+                    version="test", build="1", development=False,
+                    identity="fixture", team="fixture",
+                )
+                image = folder / "NetWareSnake-test-build1-arm64.dmg"
+
+                def execute(*args, **kwargs):
+                    if "create" in args:
+                        self.assertEqual(args[0], tool)
+                        self.assertIn(payload, args)
+                        self.assertIn("NetWare Snake", args)
+                        image.write_bytes(b"test image")
+
+                with patch.object(release.platform, "mac_ver", return_value=(version, (), "")), patch.object(
+                    release, "run", side_effect=execute
+                ) as run, patch.object(release, "sign") as sign:
+                    release.disk_image(folder, state, payload)
+                run.assert_any_call("hdiutil", "verify", image)
+                sign.assert_called_once_with(image, "fixture", "fixture")
+                self.assertEqual(state["artifact"], image.name)
+                self.assertEqual(state["sha256"], release.digest(image))
+                self.assertEqual(
+                    Path(str(image) + ".sha256").read_text(),
+                    f"{state['sha256']}  {image.name}\n",
+                )
+
+    def test_failed_disk_image_creation_does_not_record_artifact(self):
+        state = dict(version="test", build="1", development=True)
+        with patch.object(release.platform, "mac_ver", return_value=("14.0", (), "")), patch.object(
+            release, "run", side_effect=OSError("image creation failed")
+        ), patch.object(release, "sign") as sign:
+            with self.assertRaisesRegex(OSError, "image creation failed"):
+                release.disk_image(self.folder, state)
+        sign.assert_not_called()
+        self.assertNotIn("artifact", state)
+        self.assertFalse(list(self.folder.glob("*.sha256")))

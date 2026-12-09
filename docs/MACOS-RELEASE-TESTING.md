@@ -150,3 +150,32 @@ changes; retained settings; upgrade/activation with the build 23 footer.
 - The final DMG is in the same directory. Physical installation and CPU Details
   UI checks remain pending; no clean-machine offline result is claimed.
 - Published on November 30, 2026 as [v0.7.7](https://github.com/sclements1/netware-snake/releases/tag/v0.7.7), with the finalized DMG and matching checksum. Windows artifacts remain private and unchanged.
+
+## PR #1 — diskutil packaging validation (December 9, 2026)
+
+Tested contributor `zebe`'s exact change at
+`5b4af8a140f30b5c42545f9617adf806746131bf`, merged locally with the current
+macOS main, on Apple Silicon macOS 27.2.1. Repackaged the existing signed build
+23 payload into a separate test image; no application code was rebuilt or
+installed and the published v0.7.7 asset was not replaced.
+
+- PASS: exact `diskutil image create from ... --volname ...` invocation, image
+  checksum verification and Developer ID signing.
+- PASS: image mounted read-only as APFS; every packaged file matched the signed
+  payload hash. Extracted saver and preview signatures and version/build matched.
+- PASS: Apple accepted the test DMG, its ticket stapled and validated, and local
+  Gatekeeper assessment accepted it as Notarized Developer ID.
+- Test DMG SHA-256:
+  `598e335502288b270dec5254883e2286dd193cbb0570c4f1a208a4f3178c0671`.
+- PASS: all 37 portable tests, including the release-state safeguards, image
+  creation failure handling and selection of the packaging command for simulated
+  macOS 13, 14 and 27 hosts.
+
+A follow-up retains `hdiutil create` on macOS 13 and uses the contributor's
+command on macOS 14+. This preserves the documented build-host minimum.
+`hdiutil verify` remains for image checksum validation on both paths; it is not
+one of the operations listed with a replacement in the host's deprecation table.
+Actual creation on macOS 13/14 and mounting on older recipient Macs were not
+tested on those OS versions. Fresh installation, UI behavior and offline clean-Mac
+operation are not established by this packaging test. The local test image is
+not a new public release. Windows source and artifacts are unchanged.

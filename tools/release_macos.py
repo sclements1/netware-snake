@@ -87,16 +87,27 @@ def disk_image(folder, state, payload=None):
     path = folder / name
     if path.exists():
         raise RuntimeError("DMG already exists; start a fresh preparation directory.")
-    run(
-        "diskutil",
-        "image",
-        "create",
-        "from",
-        payload or folder / "payload",
-        "--volname",
-        "NetWare Snake" + suffix,
-        path,
-    )
+    source = payload or folder / "payload"
+    volume = "NetWare Snake" + suffix
+    # diskutil image creation arrived in macOS 14. Keep packaging on the
+    # documented minimum build host (macOS 13) working with the older command.
+    major = int(platform.mac_ver()[0].split(".")[0] or 0)
+    if major >= 14:
+        run("diskutil", "image", "create", "from", source, "--volname", volume, path)
+    else:
+        run(
+            "hdiutil",
+            "create",
+            "-volname",
+            volume,
+            "-srcfolder",
+            source,
+            "-fs",
+            "HFS+",
+            "-format",
+            "UDZO",
+            path,
+        )
     run("hdiutil", "verify", path)
     if not state["development"]:
         sign(path, state["identity"], state["team"])

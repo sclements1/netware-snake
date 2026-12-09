@@ -6,6 +6,12 @@ identity, Apple notarization credentials, and successful field validation.
 No signing credentials, certificates, private keys or account details belong in
 this repository. The scripts never install a saver or publish a GitHub release.
 
+Disk images are created with `diskutil image create from` on macOS 14 and later.
+Packaging on macOS 13 retains `hdiutil create` for compatibility. The modern
+command uses Apple's default compressed image/filesystem settings; signing,
+notarization, image verification and the saver runtime requirement are unchanged.
+`hdiutil verify` remains the checksum verification step on both paths.
+
 ## Offline rehearsal
 
 Run `./tools/release-macos.sh development` from the checkout. It runs the macOS
